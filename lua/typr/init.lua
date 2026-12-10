@@ -70,10 +70,6 @@ M.open = function()
     custom_empty_lines = utils.set_emptylines,
   })
 
-  if state.config.insert_on_start then
-    vim.api.nvim_command "startinsert"
-  end
-
   ----------------- keymaps --------------------------
   volt.mappings {
     bufs = { state.buf, dim_buf },
@@ -86,6 +82,11 @@ M.open = function()
 
   vim.bo[state.buf].filetype = "typr"
   vim.bo[state.buf].ma = true
+
+  -- after 'modifiable' is set: before it, startinsert fails with E21
+  if state.config.insert_on_start then
+    vim.api.nvim_command "startinsert"
+  end
   vim.wo[state.win].wrap = true
   vim.wo[state.win].sidescrolloff = 0
   vim.wo[state.win].virtualedit = "all"
