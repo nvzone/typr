@@ -35,7 +35,9 @@ M.open = function()
     row = 0,
     col = 0,
     width = vim.o.columns,
-    height = vim.o.lines - 2,
+    -- down to the command line (lines - 2 left the last text row and
+    -- the statusline uncovered)
+    height = vim.o.lines - vim.o.cmdheight,
     relative = "editor",
     style = "minimal",
     border = "none",
