@@ -37,9 +37,11 @@ M.gen_default_stats = function()
 end
 
 M.save_str_tofile = function(tb)
-  local str = "'" .. vim.json.encode(tb) .. "'"
+  -- %q: a plain '...' literal lets Lua consume the JSON escapes, so a typed
+  -- " or \ (a key in char_times / char_accuracy) made the file unreadable
+  local str = string.format("%q", vim.json.encode(tb))
 
-  local data = "return string.dump(function()return" .. str .. "end, true)"
+  local data = "return string.dump(function()return " .. str .. " end, true)"
   local path = state.config.stats_filepath
   local file = io.open(path, "wb")
   file:write(loadstring(data)())
@@ -50,9 +52,18 @@ M.restore_stats = function()
   local path = state.config.stats_filepath
   local ok, stats = pcall(dofile, path)
 
+  local decoded_ok, decoded = false, nil
   if ok then
-    state.data = vim.json.decode(stats)
+    decoded_ok, decoded = pcall(vim.json.decode, stats)
+  end
+
+  if decoded_ok and type(decoded) == "table" then
+    state.data = decoded
   else
+    -- keep an unreadable file instead of overwriting the history
+    if vim.uv.fs_stat(path) then
+      os.rename(path, path .. ".bak")
+    end
     state.data = M.gen_default_stats()
     M.save_str_tofile(state.data)
   end
