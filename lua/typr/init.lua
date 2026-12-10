@@ -7,6 +7,9 @@ local utils = require "typr.utils"
 local voltstate = require "volt.state"
 
 M.setup = function(opts)
+  -- LuaJIT's math.random is not seeded by Neovim: without this every
+  -- session draws the same words in the same order
+  math.randomseed(os.time())
   state.config = vim.tbl_deep_extend("force", state.config, opts or {})
   require("typr.stats.utils").restore_stats()
 end
