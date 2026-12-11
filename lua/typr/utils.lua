@@ -192,7 +192,9 @@ M.count_correct_words = function()
   end
 
   for _, v in ipairs(userlines) do
-    local wordslen = #vim.split(v[1], " ")
+    -- words in the chunk (split on " " also counted the empty piece after
+    -- a trailing space: one word too many, e.g. "Words : 11 / 11" for 10)
+    local wordslen = select(2, v[1]:gsub("%S+", ""))
 
     if v[2] == "Added" then
       count = count + wordslen

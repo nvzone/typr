@@ -51,14 +51,15 @@ M.set_linecount = function(x)
 end
 
 M.restart = function()
-  if state.stats.rawpm == 0 then
-    return
-  end
+  -- before a test is finished there is no result to remove: new words only
+  local finished = state.stats.rawpm ~= 0
 
   state.reset_vars()
 
-  state.h = state.h - 2
-  vim.api.nvim_win_set_height(state.win, state.h)
+  if finished then
+    state.h = state.h - 2
+    vim.api.nvim_win_set_height(state.win, state.h)
+  end
   utils.set_emptylines()
   utils.gen_default_lines()
   require("typr").initialize_volt()

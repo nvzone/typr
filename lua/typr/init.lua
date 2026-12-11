@@ -7,6 +7,9 @@ local utils = require "typr.utils"
 local voltstate = require "volt.state"
 
 M.setup = function(opts)
+  -- LuaJIT's math.random is not seeded by Neovim: without this every
+  -- session draws the same words in the same order
+  math.randomseed(os.time())
   state.config = vim.tbl_deep_extend("force", state.config, opts or {})
   require("typr.stats.utils").restore_stats()
 end
@@ -32,7 +35,9 @@ M.open = function()
     row = 0,
     col = 0,
     width = vim.o.columns,
-    height = vim.o.lines - 2,
+    -- down to the command line (lines - 2 left the last text row and
+    -- the statusline uncovered)
+    height = vim.o.lines - vim.o.cmdheight,
     relative = "editor",
     style = "minimal",
     border = "none",
@@ -70,10 +75,6 @@ M.open = function()
     custom_empty_lines = utils.set_emptylines,
   })
 
-  if state.config.insert_on_start then
-    vim.api.nvim_command "startinsert"
-  end
-
   ----------------- keymaps --------------------------
   volt.mappings {
     bufs = { state.buf, dim_buf },
@@ -86,6 +87,11 @@ M.open = function()
 
   vim.bo[state.buf].filetype = "typr"
   vim.bo[state.buf].ma = true
+
+  -- after 'modifiable' is set: before it, startinsert fails with E21
+  if state.config.insert_on_start then
+    vim.api.nvim_command "startinsert"
+  end
   vim.wo[state.win].wrap = true
   vim.wo[state.win].sidescrolloff = 0
   vim.wo[state.win].virtualedit = "all"
